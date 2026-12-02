@@ -18,318 +18,348 @@ if ('serviceWorker' in navigator) {
 </script>
 <style>
   :root {
-    --bg: #0b1220;
-    --surface: #131e32;
-    --surface-2: #192740;
-    --border: #253654;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --good: #4ade80;
-    --amber: #f59e0b;
-    --purple: #c084fc;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --subtle: #f8fafc;
+    --border: #e5e7eb;
+    --border-strong: #cbd5e1;
+    --text: #111827;
+    --muted: #4b5563;
+    --faint: #6b7280;
+    --accent: #1d4ed8;
+    --accent-hover: #1e40af;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: radial-gradient(1200px 600px at 15% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
-                radial-gradient(900px 500px at 85% 0%, rgba(192, 132, 252, 0.10), transparent 55%),
-                var(--bg);
+    background: var(--bg);
     color: var(--text);
-    line-height: 1.65;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 36px 24px 64px; }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 48px 24px 72px;
+  }
   header {
-    display: flex; justify-content: space-between; align-items: flex-start;
-    gap: 20px; flex-wrap: wrap; padding-bottom: 26px;
+    padding-bottom: 24px;
     border-bottom: 1px solid var(--border);
   }
   .eyebrow {
-    display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em;
-    text-transform: uppercase; color: var(--accent);
-    background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(56, 189, 248, 0.30);
-    padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-bottom: 8px;
   }
-  h1 { margin: 0 0 10px; font-size: 28px; letter-spacing: -0.01em; color: #f8fafc; }
-  .lead { margin: 0; max-width: 760px; color: var(--muted); font-size: 14.5px; }
-  .meta-box {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 12px 16px; font-size: 12px; color: var(--muted); min-width: 240px;
+  h1 {
+    margin: 0 0 12px;
+    font-size: 28px;
+    font-weight: 700;
+    color: #000000;
+    letter-spacing: -0.01em;
   }
-  .meta-box strong { color: #f8fafc; }
+  .lead {
+    margin: 0;
+    font-size: 15px;
+    color: var(--muted);
+  }
   .notice {
-    margin: 22px 0 28px;
+    margin: 24px 0 32px;
     padding: 12px 16px;
-    border-radius: 10px;
-    border: 1px solid rgba(245, 158, 11, 0.35);
-    background: rgba(245, 158, 11, 0.08);
-    color: #fde68a;
-    font-size: 13px;
+    background: var(--subtle);
+    border: 1px solid var(--border);
+    border-left: 3px solid #111827;
+    border-radius: 4px;
+    font-size: 13.5px;
+    color: #374151;
   }
-  .sec-title {
-    font-size: 16px; font-weight: 700; color: #f8fafc;
-    margin: 28px 0 14px; display: flex; align-items: center; gap: 10px;
+  h2 {
+    margin: 34px 0 14px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #000000;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
   }
-  .sec-title::before {
-    content: ""; width: 4px; height: 16px; border-radius: 2px; background: var(--accent);
+  .market-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
   }
-  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
-  @media (max-width: 860px) { .cards { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .market-list { grid-template-columns: 1fr; }
+  }
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 24px;
-    display: flex; flex-direction: column; justify-content: space-between;
-    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    border-radius: 8px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
   .card:hover {
-    transform: translateY(-2px);
-    border-color: rgba(56, 189, 248, 0.55);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    border-color: var(--border-strong);
+    box-shadow: 0 4px 16px rgba(17, 24, 39, 0.06);
   }
-  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
-  .card h2 { margin: 0; font-size: 20px; color: #f8fafc; }
-  .card .en { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .status-live {
-    font-size: 11px; font-weight: 700; color: #052e16; background: var(--good);
-    padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 6px;
   }
-  .card-desc { font-size: 13.5px; color: #cbd5e1; margin: 0 0 16px; }
-  .kpis {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
-    margin-bottom: 16px;
+  .card h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #000000;
   }
-  .kpi {
-    background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
-    padding: 10px 12px;
+  .status {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #065f46;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    padding: 1px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
   }
-  .kpi .k { font-size: 11px; color: var(--muted); }
-  .kpi .v { font-size: 18px; font-weight: 700; color: var(--accent); margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .kpi .v.good { color: var(--good); }
-  .kpi .sub { font-size: 10.5px; color: #64748b; margin-top: 2px; }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
-  .tag {
-    font-size: 11.5px; color: #cbd5e1; background: var(--surface-2);
-    border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px;
+  .card-sub {
+    font-size: 12.5px;
+    color: var(--faint);
+    margin-bottom: 12px;
   }
-  .card-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--border); }
-  .url-hint { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: #64748b; }
+  .card p {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: #1f2937;
+  }
+  .feature-list {
+    margin: 0 0 18px;
+    padding-left: 18px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .feature-list li {
+    margin-bottom: 4px;
+  }
+  .card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .path {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--faint);
+  }
   .btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 9px 16px; border-radius: 8px; font-size: 13.5px; font-weight: 700;
-    text-decoration: none; color: #082f49; background: var(--accent);
-    transition: filter .15s;
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #ffffff;
+    background: #111827;
+    transition: background 0.15s ease;
   }
-  .btn:hover { filter: brightness(1.1); }
-  .btn.crypto { background: linear-gradient(135deg, #38bdf8, #4ade80); }
-
-  .pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-  @media (max-width: 900px) { .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 540px) { .pillars { grid-template-columns: 1fr; } }
-  .pillar {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 15px 16px;
+  .btn:hover {
+    background: var(--accent);
   }
-  .pillar h3 { margin: 0 0 6px; font-size: 14px; color: #f8fafc; }
-  .pillar p { margin: 0; font-size: 12.5px; color: var(--muted); }
-
-  .panel {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-    padding: 18px 20px; overflow-x: auto;
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; }
-  th { color: var(--muted); font-weight: 600; font-size: 12px; }
-  tr:last-child td { border-bottom: none; }
-  a.tbl-link { color: var(--accent); text-decoration: none; font-weight: 600; }
-  a.tbl-link:hover { text-decoration: underline; }
-
-  .roadmap { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-  .soon {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 7px 13px; border-radius: 8px; font-size: 12.5px;
-    background: rgba(148, 163, 184, 0.06); border: 1px dashed var(--border); color: var(--muted);
+  @media (max-width: 720px) {
+    .principles { grid-template-columns: 1fr; }
   }
-  .soon span { font-size: 10.5px; padding: 1px 6px; border-radius: 4px; background: var(--surface-2); color: #94a3b8; }
+  .principle {
+    background: var(--subtle);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+  }
+  .principle h4 {
+    margin: 0 0 4px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #000000;
+  }
+  .principle p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--subtle);
+    color: #111827;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  td {
+    color: #374151;
+  }
+  a.link {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  a.link:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+  }
+  .roadmap {
+    margin-top: 14px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
   footer {
-    margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--border);
-    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-    font-size: 12px; color: #64748b;
+    margin-top: 44px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--faint);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div>
-      <div class="eyebrow">Multi-Market Quantitative Factor Research</div>
-      <h1>量化因子库研究与 OOS 展示平台</h1>
-      <p class="lead">
-        面向多资产市场的系统化因子研究与样本外（OOS）跟踪目录。平台将学术论文与券商金工研报中的交易思想转化为严格因果、低相关性、可交易的多空因子组合，并按市场独立维护生产回测与实盘跟踪看板。
-      </p>
-    </div>
-    <div class="meta-box">
-      <div><strong>在线市场：</strong>商品期货 CTA · 数字货币 Crypto</div>
-      <div><strong>费用基准：</strong>单边 4 bps（含费率压力测试）</div>
-      <div><strong>门户更新：</strong>2026-12-02</div>
-    </div>
+    <div class="eyebrow">Multi-Market Quantitative Factor Research</div>
+    <h1>量化因子库研究与样本外（OOS）展示平台</h1>
+    <p class="lead">
+      面向多资产市场的系统化因子研究与样本外跟踪目录。平台将学术论文与券商金工研报中的交易思想，转化为严格因果、低相关性、可交易的多空因子组合，并按市场独立维护研究回测与样本外看板。
+    </p>
   </header>
 
   <div class="notice">
-    <strong>公开展示说明：</strong>本站所有子看板均已执行摘要脱敏处理——隐藏具体数学公式、源码实现与回测参数配置，完整保留净值曲线、组合归因、压力诊断与核心策略思路。
+    <strong>公开展示说明：</strong>所有市场看板均已做摘要脱敏处理——不展示具体数学公式、代码实现与参数配置，完整保留净值曲线、组合归因、压力诊断与核心策略思路。具体因子规模、样本区间与最新统计指标请进入对应市场看板查看。
   </div>
 
-  <div class="sec-title">市场看板目录</div>
-  <div class="cards">
-    <!-- Commodity CTA Card -->
-    <div class="card">
+  <h2>市场看板目录</h2>
+  <div class="market-list">
+    <section class="card">
       <div>
         <div class="card-head">
-          <div>
-            <h2>商品期货 CTA 因子库</h2>
-            <div class="en">China Commodity Futures · Daily / 1m / Level2 / Fundamentals</div>
-          </div>
-          <span class="status-live">LIVE</span>
+          <h3>商品期货 CTA 因子库</h3>
+          <span class="status">在线更新</span>
         </div>
-        <p class="card-desc">
-          覆盖国内商品期货全品种主力连续合约，融合基本面（库存、仓单、基差、展期收益、席位持仓、利润）、分钟高频、Level2 逐笔与日频量价因子，持续跟踪样本外实盘表现与多空超额归因。
+        <div class="card-sub">国内商品期货主力连续合约 · 多源异构数据</div>
+        <p>
+          覆盖国内商品期货全品种主力连续合约，围绕期限结构、基本面供需与多频段量价微观结构构建低相关多空因子库，并持续跟踪样本外实盘表现。
         </p>
-        <div class="kpis">
-          <div class="kpi">
-            <div class="k">入选生产因子</div>
-            <div class="v">102</div>
-            <div class="sub">低相关正交筛选</div>
-          </div>
-          <div class="kpi">
-            <div class="k">全期等权 Sharpe</div>
-            <div class="v good">2.55</div>
-            <div class="sub">2012 起 · 单边 4bps</div>
-          </div>
-          <div class="kpi">
-            <div class="k">近 2 年等权 Sharpe</div>
-            <div class="v good">2.69</div>
-            <div class="sub">SW 2.67 · 近6月 2.04</div>
-          </div>
-        </div>
-        <div class="tags">
-          <span class="tag">基本面 64</span><span class="tag">分钟高频 7</span><span class="tag">Level2 6</span><span class="tag">日频量价 25</span>
-          <span class="tag">日频 2026-11-27 · 分钟 2026-11-12 · Level2 2026-11-11</span>
-        </div>
+        <ul class="feature-list">
+          <li>数据维度：基本面（库存、仓单、基差、展期收益、席位持仓、利润）、分钟高频、Level2 与日频量价。</li>
+          <li>看板内容：组合与单因子净值对比、统一目标波动率缩放下的多空超额归因，以及脱敏后的策略思路与回测统计。</li>
+        </ul>
       </div>
       <div class="card-foot">
-        <span class="url-hint">/reports-cta/commodity/</span>
+        <span class="path">/reports-cta/commodity/</span>
         <a class="btn" href="./commodity/">进入商品期货看板 &rarr;</a>
       </div>
-    </div>
+    </section>
 
-    <!-- Crypto Perpetuals Card -->
-    <div class="card">
+    <section class="card">
       <div>
         <div class="card-head">
-          <div>
-            <h2>数字货币永续合约因子库</h2>
-            <div class="en">Binance USDT-M Perpetuals · 130 Coins PIT · 1h/1m Panel</div>
-          </div>
-          <span class="status-live">LIVE</span>
+          <h3>数字货币永续合约因子库</h3>
+          <span class="status">在线更新</span>
         </div>
-        <p class="card-desc">
-          将商品期货已验证因子系统迁移至 24/7 数字货币永续合约市场，基于 1 分钟因果微结构特征与小时级执行框架，覆盖 9 大正交 Alpha 家族，并附执行延迟、流动性容量与跨因子轧差诊断。
+        <div class="card-sub">币安 USDT 本位永续合约 · 连续交易微结构</div>
+        <p>
+          将商品期货已验证的量价、订单流与微观结构研究框架系统迁移至全天候数字货币永续合约市场，基于严格因果的盘中分钟级特征与小时级执行体系构建多家族正交组合。
         </p>
-        <div class="kpis">
-          <div class="kpi">
-            <div class="k">正交入选 / 晋级</div>
-            <div class="v">64 / 108</div>
-            <div class="sub">9 大家族 · 130 篇迁移</div>
-          </div>
-          <div class="kpi">
-            <div class="k">EQ IS / Untouched OOS</div>
-            <div class="v good">4.87 / 1.70</div>
-            <div class="sub">OOS MDD -5.0% · 年化 9.5%</div>
-          </div>
-          <div class="kpi">
-            <div class="k">OOS 抗衰减能力</div>
-            <div class="v good">33.4 bps</div>
-            <div class="sub">+12h 延迟 1.58 · Top20 0.98</div>
-          </div>
-        </div>
-        <div class="tags">
-          <span class="tag">8/9 家族 OOS 为正</span>
-          <span class="tag">中位 |Corr| 0.095</span>
-          <span class="tag">130/130 前缀因果通过</span>
-          <span class="tag">IS 2020–2024.05 · OOS 2024.06–2025.06</span>
-        </div>
+        <ul class="feature-list">
+          <li>因子家族：量价微结构、主动订单流、流动性溢价、动量、波动与尾部风险、反转、技术形态、时序 CTA 与跨币联动网络。</li>
+          <li>看板内容：样本内与独立样本外净值表现、多档手续费压力、执行延迟衰减、头部流动性容量、跨因子轧差与脱敏策略思路。</li>
+        </ul>
       </div>
       <div class="card-foot">
-        <span class="url-hint">/reports-cta/crypto/</span>
-        <a class="btn crypto" href="./crypto/">进入数字货币看板 &rarr;</a>
+        <span class="path">/reports-cta/crypto/</span>
+        <a class="btn" href="./crypto/">进入数字货币看板 &rarr;</a>
       </div>
+    </section>
+  </div>
+
+  <h2>研究方法与风控原则</h2>
+  <div class="principles">
+    <div class="principle">
+      <h4>跨市场同构迁移</h4>
+      <p>立足金融经济学与市场微观结构机制（量价互动、资金流、流动性风险、高阶矩与波动结构），提炼具备跨资产泛化能力的策略思路。</p>
+    </div>
+    <div class="principle">
+      <h4>严格因果与执行纪律</h4>
+      <p>全链路执行前缀不变性因果校验与静态审计，严格区分信号生成时刻与后续可执行价格，从机制上杜绝前视偏差。</p>
+    </div>
+    <div class="principle">
+      <h4>样本内独立筛选与去重</h4>
+      <p>门控过滤、波动率缩放与低相关性去重均限定在样本内独立完成；样本外区间不参与任何参数调优或筛选反馈。</p>
+    </div>
+    <div class="principle">
+      <h4>实盘成本与稳健性验证</h4>
+      <p>在扣费净值之外，同步检验费率敏感性、执行延迟留存、不同流动性分层容量以及组合层内部轧差降换手效果。</p>
     </div>
   </div>
 
-  <div class="sec-title">研究方法论与风控纪律</div>
-  <div class="pillars">
-    <div class="pillar">
-      <h3>1. 跨市场同构迁移</h3>
-      <p>立足金融经济学与市场微观结构机制（量价互动、订单流、流动性溢价、高阶矩与波动结构），提炼可跨资产泛化的核心思路，而非过拟合单一市场噪音。</p>
-    </div>
-    <div class="pillar">
-      <h3>2. 严格因果与执行约束</h3>
-      <p>全链路执行前缀不变性（Prefix-Invariance）因果校验与静态代码审计，严格区分信号生成时刻与下一根 K 线可执行价格，消除一切前视偏差。</p>
-    </div>
-    <div class="pillar">
-      <h3>3. 样本内独立筛选去重</h3>
-      <p>所有门控过滤、波动率缩放与低相关性去重均严格限定在样本内完成；Untouched OOS 区间全程零反馈、零二次调优，确保样本外统计可信度。</p>
-    </div>
-    <div class="pillar">
-      <h3>4. 机构级实盘压力验证</h3>
-      <p>除默认单边 4 bps 净值外，同步检验多档手续费压力、盈亏平衡费率、执行延迟衰减、头部流动性容量以及跨因子内部轧差降换手效果。</p>
-    </div>
-  </div>
-
-  <div class="sec-title">多市场配置一览</div>
-  <div class="panel">
-    <table>
-      <thead>
-        <tr>
-          <th>市场</th>
-          <th>标的与频段</th>
-          <th>样本外机制</th>
-          <th>因子规模</th>
-          <th>核心看点</th>
-          <th>入口</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>商品期货 CTA</strong></td>
-          <td>国内商品主连 · 日频/分钟/L2/基本面</td>
-          <td>2025+ 持续实盘跟踪</td>
-          <td>102 个入选因子</td>
-          <td>多源异构数据融合、10% 波动归一化多空超额归因</td>
-          <td><a class="tbl-link" href="./commodity/">./commodity/</a></td>
-        </tr>
-        <tr>
-          <td><strong>数字货币永续合约</strong></td>
-          <td>Binance USDT-M 130 币种 · 1m→1h 面板</td>
-          <td>2024-06 ~ 2025-06 Untouched OOS</td>
-          <td>64 正交入选 / 108 晋级</td>
-          <td>9 家族均衡归因、+12h 延迟与 Top-20 头部容量验证</td>
-          <td><a class="tbl-link" href="./crypto/">./crypto/</a></td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="roadmap">
-      <div class="soon">A股股票 (cn_equity) <span>规划中</span></div>
-      <div class="soon">场内 ETF (etf) <span>规划中</span></div>
-      <div class="soon">美股市场 (us_equity) <span>规划中</span></div>
-    </div>
-  </div>
+  <h2>目录索引</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>市场</th>
+        <th>研究范围与数据形态</th>
+        <th>看板侧重点</th>
+        <th>访问路径</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>商品期货 CTA</strong></td>
+        <td>国内商品主力连续 · 基本面 / 分钟 / Level2 / 日频</td>
+        <td>净值对比、数据分类归因、多空超额曲线与策略思路</td>
+        <td><a class="link" href="./commodity/">./commodity/</a></td>
+      </tr>
+      <tr>
+        <td><strong>数字货币永续合约</strong></td>
+        <td>USDT 本位永续合约 · 盘中分钟微结构 / 小时执行</td>
+        <td>多家族归因、延迟与容量诊断、相关性矩阵与策略思路</td>
+        <td><a class="link" href="./crypto/">./crypto/</a></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="roadmap">
+    <strong>后续扩展规划：</strong>A股股票（cn_equity）、场内 ETF（etf）与美股市场（us_equity）看板框架已预留，待对应链路完成后陆续挂载至同域名子路径。
+  </p>
 
   <footer>
-    <div>Quantitative Factor Library · Multi-Market OOS Showcase Portal</div>
-    <div>Public Showcase (Formulas &amp; Parameters Redacted) · Updated 2026-12-02</div>
+    <span>Quantitative Factor Library · Multi-Market OOS Portal</span>
+    <span>公开展示版（已脱敏隐藏公式与参数，保留净值与策略思路）</span>
   </footer>
 </div>
 </body>
