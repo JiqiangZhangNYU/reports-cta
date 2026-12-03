@@ -187,7 +187,9 @@ html, body { height: 100%;
 .an-tbl th { background: #f4f7fb; color: #2a4a6a; font-weight: 600; white-space: nowrap; }
 .an-tbl th:first-child, .an-tbl td:first-child { text-align: left; }
 .an-tbl tr:hover td { background: #f8fafc; }
-.an-canvas { width: 100%; display: block; background: #fff; border: 1px solid #eee; border-radius: 8px; }
+.an-chart-wrap { width: 100%; position: relative; flex-shrink: 0; }
+.an-corr-scroll { width: 100%; overflow-x: auto; position: relative; padding-bottom: 4px; }
+.an-canvas { display: block; background: #fff; border: 1px solid #eee; border-radius: 8px; cursor: crosshair; }
 .an-pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; background: #edf2f7; color: #2a4a6a; font-weight: 600; }
 
 .loading { display: flex; align-items: center; justify-content: center;
@@ -258,9 +260,14 @@ html, body { height: 100%;
         <div class="an-card">
           <h2>组合总览与全期净值（10% 样本内+验证集波动缩放 · 琥珀区为验证集 VAL 2024-06-01~2025-06-01 · 蓝区为纯样本外 OOS 2025-06-01 起）</h2>
           <div id="an-kpis" class="an-kpis" style="margin-bottom:12px;"></div>
-          <canvas id="portChart" class="an-canvas" width="1200" height="310" style="height:310px; margin-bottom:12px;"></canvas>
+          <div class="an-chart-wrap" style="height:340px;">
+            <canvas id="portChart" class="chart-canvas"></canvas>
+          </div>
+          <div class="chart-legend" id="legend-port" style="margin-bottom:8px;"></div>
           <h3>滚动 90 日年化 Sharpe（等权组合）</h3>
-          <canvas id="rollChart" class="an-canvas" width="1200" height="175" style="height:175px;"></canvas>
+          <div class="an-chart-wrap" style="height:210px;">
+            <canvas id="rollChart" class="chart-canvas"></canvas>
+          </div>
         </div>
 
         <div class="an-card">
@@ -269,21 +276,26 @@ html, body { height: 100%;
         </div>
 
         <div class="an-card">
-          <h2>因子家族归因（9 大家族净轧差子组合）</h2>
+          <h2 id="an-fam-title">因子家族归因（净轧差子组合）</h2>
           <div class="table-wrap"><table class="an-tbl" id="an-fam-tbl"></table></div>
         </div>
 
         <div class="an-card">
           <div class="an-grid2">
-            <div>
+            <div style="min-width:0;">
               <h2>样本内 vs 样本外 Sharpe 散点分布</h2>
-              <div id="scatterHover" class="an-sub">悬停散点查看因子名称、家族与 IS/OOS Sharpe。</div>
-              <canvas id="scatterChart" class="an-canvas" width="580" height="350" style="height:350px;"></canvas>
+              <div id="scatterHover" class="an-sub">悬停散点查看详情，点击任意散点直接跳转至该策略详情页；点击下方图例可按家族筛选。</div>
+              <div class="an-chart-wrap" style="height:380px;">
+                <canvas id="scatterChart" class="chart-canvas"></canvas>
+              </div>
+              <div class="chart-legend" id="legend-scatter"></div>
             </div>
-            <div>
-              <h2>9×9 家族日收益相关性矩阵（样本内）</h2>
-              <div id="famCorrHover" class="an-sub">各家族子组合在样本内的两两日收益相关性。</div>
-              <canvas id="famCorrChart" class="an-canvas" width="580" height="350" style="height:350px;"></canvas>
+            <div style="min-width:0;">
+              <h2 id="an-fam-corr-title">家族日收益相关性矩阵（样本内）</h2>
+              <div id="famCorrHover" class="an-sub">悬停单元格查看各家族子组合在样本内的精确日收益相关性。</div>
+              <div class="an-corr-scroll">
+                <canvas id="famCorrChart" class="an-canvas"></canvas>
+              </div>
             </div>
           </div>
         </div>
@@ -311,9 +323,9 @@ html, body { height: 100%;
 
         <div class="an-card">
           <h2 id="an-corr-title">全量入选因子样本内相关性矩阵</h2>
-          <div id="corrHover" class="an-sub">悬停任意单元格查看两两因子在样本内的精确相关性。</div>
-          <div style="overflow-x:auto;">
-            <canvas id="corrChart" class="an-canvas" width="900" height="900"></canvas>
+          <div id="corrHover" class="an-sub">悬停任意单元格查看两两因子在样本内的精确相关性，行列高亮联动定位。</div>
+          <div class="an-corr-scroll">
+            <canvas id="corrChart" class="an-canvas"></canvas>
           </div>
         </div>
       </div>
@@ -479,10 +491,10 @@ function drawChart(id, hoverCol, highlightIdx) {
   const W = canvas.clientWidth;
   const H = canvas.clientHeight;
   if (!W || !H) return;
-  canvas.width  = W * dpr;
-  canvas.height = H * dpr;
+  canvas.width  = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
   const ctx = canvas.getContext('2d');
-  ctx.scale(dpr, dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   const plotW = W - PAD.left - PAD.right;
   const plotH = H - PAD.top  - PAD.bottom;
@@ -490,9 +502,11 @@ function drawChart(id, hoverCol, highlightIdx) {
   let yMin = Infinity, yMax = -Infinity;
   series.forEach((s, si) => {
     if (hidden.has(si)) return;
-    for (const v of s.data) { if (v != null) { if (v < yMin) yMin = v; if (v > yMax) yMax = v; } }
+    for (const v of s.data) { if (v != null && isFinite(v)) { if (v < yMin) yMin = v; if (v > yMax) yMax = v; } }
   });
   if (!isFinite(yMin)) { yMin = 0; yMax = 2; }
+  const refLine = (st.refLine !== undefined) ? st.refLine : 1;
+  if (refLine === 0) { yMin = Math.min(yMin, -0.5); yMax = Math.max(yMax, 1.0); }
   if (yMin === yMax) { yMin -= 0.1; yMax += 0.1; }
   const yPad = (yMax - yMin) * 0.08;
   yMin -= yPad; yMax += yPad;
@@ -501,15 +515,17 @@ function drawChart(id, hoverCol, highlightIdx) {
   const yOf = v => PAD.top  + plotH * (1 - (v - yMin) / (yMax - yMin));
 
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = '#eff2f5'; ctx.lineWidth = 0.5;
-  const yTicks = 5;
+  ctx.strokeStyle = '#eff2f5'; ctx.lineWidth = 0.8;
+  const yTicks = st.yTicks || 5;
   for (let i = 0; i <= yTicks; i++) {
-    const y = PAD.top + plotH * i / yTicks;
+    const y = Math.round(PAD.top + plotH * i / yTicks) + 0.5;
     ctx.beginPath(); ctx.moveTo(PAD.left, y); ctx.lineTo(W - PAD.right, y); ctx.stroke();
   }
-  if (yMin < 1 && yMax > 1) {
-    ctx.strokeStyle = '#ccc'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
-    ctx.beginPath(); ctx.moveTo(PAD.left, yOf(1)); ctx.lineTo(W - PAD.right, yOf(1)); ctx.stroke();
+  if (refLine != null && yMin < refLine && yMax > refLine) {
+    const ry = Math.round(yOf(refLine)) + 0.5;
+    ctx.strokeStyle = refLine === 0 ? '#94a3b8' : '#ccc'; ctx.lineWidth = 1;
+    if (refLine !== 0) ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(PAD.left, ry); ctx.lineTo(W - PAD.right, ry); ctx.stroke();
     ctx.setLineDash([]);
   }
   // VAL (amber) and OOS (blue) shaded bands & vertical markers
@@ -556,17 +572,50 @@ function drawChart(id, hoverCol, highlightIdx) {
     const isHL  = (highlightIdx === si);
     const isComposite = s.key === '__ew__' || s.key === '__sw__' || s.key === '__tw__' || s.key.startsWith('__ew_');
     const isExcess = s.key.endsWith('__lex') || s.key.endsWith('__sex');
-    const isDetail = id === 'strat-chart';
+    const isDetail = id === 'strat-chart' || st.solidDefault;
     const isFade = highlightIdx != null && highlightIdx >= 0 && !isHL;
+    const useDash = (s.dashed !== undefined) ? s.dashed : (isComposite || isExcess);
+    const baseLw = s.lw || (isComposite ? 2.5 : (isDetail ? 2.1 : 1.5));
+
+    // Optional green/red area shading around zero line (used by rolling 90d Sharpe)
+    if (st.fillZero && refLine === 0 && !isFade) {
+      const y0 = yOf(0);
+      const drawFill = (posSide, color) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(PAD.left, posSide ? PAD.top : y0, plotW, posSide ? Math.max(0, y0 - PAD.top) : Math.max(0, H - PAD.bottom - y0));
+        ctx.clip();
+        ctx.beginPath();
+        let segStart = -1, lastX = 0;
+        for (let i = 0; i < N; i++) {
+          const v = s.data[i];
+          if (v == null || !isFinite(v)) {
+            if (segStart >= 0) { ctx.lineTo(lastX, y0); ctx.closePath(); segStart = -1; }
+            continue;
+          }
+          const x = xOf(i), y = yOf(v);
+          if (segStart < 0) { ctx.moveTo(x, y0); ctx.lineTo(x, y); segStart = i; }
+          else ctx.lineTo(x, y);
+          lastX = x;
+        }
+        if (segStart >= 0) { ctx.lineTo(lastX, y0); ctx.closePath(); }
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.restore();
+      };
+      drawFill(true, 'rgba(46, 125, 50, 0.13)');
+      drawFill(false, 'rgba(211, 47, 47, 0.14)');
+    }
+
     ctx.strokeStyle = s.color;
-    ctx.lineWidth   = isHL ? 3.5 : (isComposite ? 2.5 : (isDetail ? 2.0 : 1.5));
-    ctx.globalAlpha = isFade ? 0.06 : (isComposite || isDetail ? 0.95 : 0.5);
-    if (isComposite || isExcess) { ctx.setLineDash([6, 4]); } else { ctx.setLineDash([]); }
+    ctx.lineWidth   = isHL ? Math.max(3.2, baseLw + 1.0) : baseLw;
+    ctx.globalAlpha = isFade ? 0.08 : (isComposite || isDetail ? 0.95 : 0.5);
+    if (useDash) { ctx.setLineDash([6, 4]); } else { ctx.setLineDash([]); }
     const pts = [];
     ctx.beginPath();
     let started = false;
     for (let i = 0; i < N; i++) {
-      if (s.data[i] == null) continue;
+      if (s.data[i] == null || !isFinite(s.data[i])) { started = false; continue; }
       const x = xOf(i), y = yOf(s.data[i]);
       pts.push({ x, y, i });
       if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
@@ -655,9 +704,10 @@ function tooltipHtml(canvasId, col) {
   });
   rows.sort((a, b) => b.val - a.val);
   if (!rows.length) return null;
+  const nd = st.valDecimals != null ? st.valDecimals : 3;
   let html = `<div class="tt-date">${dates[col]}</div>`;
   for (const r of rows)
-    html += `<div class="tt-row"><span class="tt-swatch" style="background:${r.color}"></span><span class="tt-name">${r.name}</span><span class="tt-val">${r.val.toFixed(3)}</span></div>`;
+    html += `<div class="tt-row"><span class="tt-swatch" style="background:${r.color}"></span><span class="tt-name">${r.name}</span><span class="tt-val">${r.val.toFixed(nd)}</span></div>`;
   return html;
 }
 
@@ -665,11 +715,14 @@ function positionTooltip(tip, canvas, mx, my) {
   const wrap = canvas.parentElement;
   const cr = canvas.getBoundingClientRect();
   const wr = wrap.getBoundingClientRect();
-  const tx = mx + cr.left - wr.left;
-  const ty = my + cr.top  - wr.top;
-  tip.style.top = Math.max(0, ty - 20) + 'px';
-  if (tx + 220 < wr.width) { tip.style.left = (tx + 16) + 'px'; tip.style.right = 'auto'; }
-  else                      { tip.style.left = 'auto'; tip.style.right = (wr.width - tx + 16) + 'px'; }
+  const sl = wrap.scrollLeft || 0;
+  const st = wrap.scrollTop || 0;
+  const tx = mx + cr.left - wr.left + sl;
+  const ty = my + cr.top  - wr.top  + st;
+  tip.style.top = Math.max(st, ty - 20) + 'px';
+  const visX = mx + cr.left - wr.left;
+  if (visX + 230 < wr.width) { tip.style.left = (tx + 16) + 'px'; tip.style.right = 'auto'; }
+  else                       { tip.style.left = Math.max(sl, tx - 230) + 'px'; tip.style.right = 'auto'; }
 }
 
 const _boundCanvas = new Set();
@@ -798,6 +851,9 @@ window.addEventListener('resize', () => {
   if (compBuilt['6m']) drawChart('chart-6m', null);
   if (compBuilt['2y']) drawChart('chart-2y', null);
   if (chartState['strat-chart']) drawChart('strat-chart', null);
+  if (analyticsLoaded && document.getElementById('view-analytics').style.display !== 'none') {
+    redrawAnalyticsCharts();
+  }
 });
 
 function buildLegend(period) {
@@ -933,211 +989,437 @@ function fmtPct(v, nd) {
 }
 function scCls(v) { return (v != null && Number(v) >= 0) ? 'pos' : 'neg'; }
 
+let analyticsData = null;
+const scatterState = { factors: [], selFam: null, hoverIdx: -1 };
+const corrState = {};
+
 async function loadAndRenderAnalytics() {
-  if (analyticsLoaded) return;
+  if (analyticsLoaded && analyticsData) {
+    requestAnimationFrame(() => redrawAnalyticsCharts());
+    return;
+  }
   try {
     const an = await fetchJSON('data/analytics.json');
-    renderAnalytics(an);
-    analyticsLoaded = true;
+    analyticsData = an;
     document.getElementById('analytics-loading').style.display = 'none';
     document.getElementById('analytics-body').style.display = 'flex';
+    analyticsLoaded = true;
+    renderAnalytics(an);
   } catch (e) {
     console.error(e);
     document.getElementById('analytics-loading').textContent = '加载诊断数据失败';
   }
 }
 
-function drawSimpleLineChart(canvasId, seriesList, dates, zeroLine) {
-  const canvas = document.getElementById(canvasId);
-  if (!canvas || !dates || !dates.length) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height;
-  ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-  const pad = { l: 54, r: 20, t: 28, b: 28 };
-  let ymin = Infinity, ymax = -Infinity;
-  for (const s of seriesList) {
-    for (const v of s.vals) {
-      if (v != null && isFinite(v)) { ymin = Math.min(ymin, v); ymax = Math.max(ymax, v); }
-    }
-  }
-  if (!isFinite(ymin)) return;
-  if (zeroLine) { ymin = Math.min(ymin, -0.5); ymax = Math.max(ymax, 1.0); }
-  if (ymax === ymin) { ymax += 1; ymin -= 1; }
-  const xr = i => pad.l + (i / Math.max(dates.length - 1, 1)) * (W - pad.l - pad.r);
-  const yr = v => H - pad.b - ((v - ymin) / (ymax - ymin)) * (H - pad.t - pad.b);
-
-  ctx.strokeStyle = '#eef2f6'; ctx.lineWidth = 1;
-  ctx.fillStyle = '#6b7280'; ctx.font = '11px -apple-system, sans-serif';
-  for (let g = 0; g <= 4; g++) {
-    const val = ymin + (g / 4) * (ymax - ymin);
-    const y = yr(val);
-    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
-    ctx.fillText(val.toFixed(2), 6, y + 4);
-  }
-  if (zeroLine && ymin < 0 && ymax > 0) {
-    ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.moveTo(pad.l, yr(0)); ctx.lineTo(W - pad.r, yr(0)); ctx.stroke();
-  }
-  for (let k = 0; k <= 5; k++) {
-    const i = Math.floor(k * (dates.length - 1) / 5);
-    ctx.fillStyle = '#6b7280';
-    ctx.fillText(dates[i] || '', xr(i) - 26, H - 8);
-  }
-  const valIdx = dates.findIndex(d => d >= VAL_START);
-  const oosIdx = dates.findIndex(d => d >= OOS_START);
-  const vxLeft = valIdx >= 0 ? xr(valIdx) : (dates[0] >= VAL_START && dates[0] < OOS_START ? pad.l : -1);
-  const vxRight = oosIdx >= 0 ? xr(oosIdx) : (dates[dates.length - 1] >= VAL_START && dates[dates.length - 1] < OOS_START ? W - pad.r : -1);
-  if (vxLeft >= 0 && vxRight > vxLeft) {
-    ctx.save();
-    ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
-    ctx.fillRect(vxLeft, pad.t, vxRight - vxLeft, H - pad.t - pad.b);
-    if (valIdx > 0) {
-      ctx.strokeStyle = '#d97706'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(vxLeft, pad.t); ctx.lineTo(vxLeft, H - pad.b); ctx.stroke();
-    }
-    ctx.fillStyle = '#b45309'; ctx.font = 'bold 11px -apple-system, sans-serif';
-    ctx.fillText('VAL 验证集 →', vxLeft + 5, pad.t + 14);
-    ctx.restore();
-  }
-  const oxLeft = oosIdx >= 0 ? xr(oosIdx) : (dates[0] >= OOS_START ? pad.l : -1);
-  if (oxLeft >= 0 && (W - pad.r) > oxLeft) {
-    ctx.save();
-    ctx.fillStyle = 'rgba(25, 118, 210, 0.055)';
-    ctx.fillRect(oxLeft, pad.t, W - pad.r - oxLeft, H - pad.t - pad.b);
-    if (oosIdx > 0) {
-      ctx.strokeStyle = '#1976d2'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(oxLeft, pad.t); ctx.lineTo(oxLeft, H - pad.b); ctx.stroke();
-    }
-    ctx.fillStyle = '#1565c0'; ctx.font = 'bold 11px -apple-system, sans-serif';
-    ctx.fillText('OOS 样本外 →', oxLeft + 5, pad.t + 14);
-    ctx.restore();
-  }
-  let lx = pad.l + 8;
-  for (const s of seriesList) {
-    ctx.strokeStyle = s.color; ctx.lineWidth = s.lw || 2;
-    ctx.beginPath();
-    let started = false;
-    for (let i = 0; i < s.vals.length; i++) {
-      const v = s.vals[i];
-      if (v == null || !isFinite(v)) { started = false; continue; }
-      if (!started) { ctx.moveTo(xr(i), yr(v)); started = true; }
-      else ctx.lineTo(xr(i), yr(v));
-    }
-    ctx.stroke();
-    ctx.fillStyle = s.color; ctx.fillRect(lx, 10, 14, 3);
-    ctx.fillStyle = '#1a2a3a'; ctx.fillText(s.name, lx + 18, 15);
-    lx += ctx.measureText(s.name).width + 34;
+function redrawAnalyticsCharts() {
+  if (!analyticsData) return;
+  if (chartState['portChart']) drawChart('portChart', null);
+  if (chartState['rollChart']) drawChart('rollChart', null);
+  if (scatterState.factors.length) drawScatterHiDPI(scatterState.hoverIdx);
+  for (const cid of Object.keys(corrState)) {
+    drawCorrMatrixHiDPI(cid, -1, -1);
   }
 }
 
-function drawCorrMatrixLight(canvasId, hoverId, labels, vals, padL, padT, displayMap) {
+function buildPortLegend(canvasId, legendId) {
+  const wrap = document.getElementById(legendId);
+  const st = chartState[canvasId];
+  if (!wrap || !st) return;
+  wrap.innerHTML = '';
+  const selSet = st.selSet;
+  st.series.forEach((s, si) => {
+    const el = document.createElement('div');
+    el.className = 'leg-item sel';
+    el.style.color = s.color;
+    el.style.opacity = '0.92';
+    const dot = document.createElement('span');
+    if (s.dashed) dot.className = 'leg-ew-line';
+    else { dot.className = 'leg-dot'; dot.style.background = s.color; }
+    const lbl = document.createElement('span');
+    lbl.className = 'leg-label'; lbl.textContent = s.name;
+    el.appendChild(dot); el.appendChild(lbl);
+
+    const refresh = () => {
+      wrap.querySelectorAll('.leg-item').forEach((item, i) => {
+        const isSel = selSet.has(i);
+        item.classList.toggle('sel', selSet.size === 0 || isSel);
+        item.classList.toggle('dim', selSet.size > 0 && !isSel);
+        item.style.opacity = (selSet.size === 0 || isSel) ? '0.95' : '0.18';
+        item.style.background = isSel ? hexAlpha(st.series[i].color, 0.10) : '';
+        item.style.borderColor = isSel ? hexAlpha(st.series[i].color, 0.45) : 'transparent';
+      });
+    };
+    el.addEventListener('mouseenter', () => {
+      if (selSet.size > 0 && !selSet.has(si)) return;
+      drawChart(canvasId, null, si);
+    });
+    el.addEventListener('mouseleave', () => {
+      drawChart(canvasId, null, selSet.size === 1 ? [...selSet][0] : null);
+    });
+    el.addEventListener('click', () => {
+      if (selSet.has(si)) selSet.delete(si); else selSet.add(si);
+      st.hidden.clear();
+      if (selSet.size > 0) st.series.forEach((_, i) => { if (!selSet.has(i)) st.hidden.add(i); });
+      refresh();
+      drawChart(canvasId, null, selSet.size === 1 ? [...selSet][0] : null);
+    });
+    wrap.appendChild(el);
+  });
+}
+
+function initCorrMatrixHiDPI(canvasId, hoverId, labels, vals, displayMap) {
+  corrState[canvasId] = { hoverId, labels, vals, displayMap, geom: null };
+  drawCorrMatrixHiDPI(canvasId, -1, -1);
   const canvas = document.getElementById(canvasId);
-  if (!canvas || !labels || !labels.length) return;
-  const ctx = canvas.getContext('2d');
+  if (!canvas || canvas.dataset.corrBound) return;
+  canvas.dataset.corrBound = '1';
+
+  canvas.addEventListener('mousemove', e => {
+    const st = corrState[canvasId];
+    if (!st || !st.geom) return;
+    const { padL, padT, cell, n } = st.geom;
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left;
+    const my = e.clientY - r.top;
+    const j = Math.floor((mx - padL) / cell);
+    const i = Math.floor((my - padT) / cell);
+    const tip = getOrCreateTooltip(canvasId);
+    if (i >= 0 && i < n && j >= 0 && j < n) {
+      drawCorrMatrixHiDPI(canvasId, i, j);
+      const a = (st.displayMap && st.displayMap[st.labels[i]]) || SOURCE_LABEL[st.labels[i]] || st.labels[i];
+      const b = (st.displayMap && st.displayMap[st.labels[j]]) || SOURCE_LABEL[st.labels[j]] || st.labels[j];
+      const v = Number(st.vals[i][j]);
+      const out = document.getElementById(st.hoverId);
+      if (out) out.textContent = `${a}  ×  ${b}  →  IS+VAL Corr = ${v >= 0 ? '+' : ''}${v.toFixed(3)}`;
+      if (tip) {
+        tip.innerHTML = `<div class="tt-date" style="font-size:12px;">${a}</div>`
+          + `<div class="tt-row"><span class="tt-name" style="color:#64748b;">× ${b}</span></div>`
+          + `<div class="tt-row"><span class="tt-swatch" style="background:${v >= 0 ? '#d32f2f' : '#1976d2'}"></span>`
+          + `<span class="tt-name">IS+VAL 日收益相关</span><span class="tt-val" style="color:${v >= 0 ? '#c62828' : '#1565c0'}">${v >= 0 ? '+' : ''}${v.toFixed(3)}</span></div>`;
+        tip.style.display = 'block';
+        positionTooltip(tip, canvas, mx, my);
+      }
+    } else {
+      drawCorrMatrixHiDPI(canvasId, -1, -1);
+      if (tip) tip.style.display = 'none';
+    }
+  });
+  canvas.addEventListener('mouseleave', () => {
+    drawCorrMatrixHiDPI(canvasId, -1, -1);
+    const tip = getOrCreateTooltip(canvasId);
+    if (tip) tip.style.display = 'none';
+  });
+}
+
+function drawCorrMatrixHiDPI(canvasId, hiRow, hiCol) {
+  const st = corrState[canvasId];
+  const canvas = document.getElementById(canvasId);
+  if (!st || !canvas || !st.labels || !st.labels.length) return;
+  const { labels, vals, displayMap } = st;
   const n = labels.length;
-  const cell = Math.max(10, Math.min(34, Math.floor((canvas.width - padL - 12) / n)));
-  if (n > 20) {
-    canvas.width = padL + n * cell + 16;
-    canvas.height = padT + n * cell + 16;
-    canvas.style.width = canvas.width + 'px';
-    canvas.style.height = canvas.height + 'px';
-  }
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const isSmall = n <= 12;
+  const availW = Math.max(320, (canvas.parentElement ? canvas.parentElement.clientWidth : 600) - 4);
+
+  const shortLabel = key => {
+    if (SOURCE_LABEL[key]) return SOURCE_LABEL[key];
+    const d = (displayMap && displayMap[key]) || key;
+    const clean = d.replace(/^\d{6}/, '').trim();
+    return clean.length > 15 ? clean.slice(0, 14) + '…' : clean;
+  };
+  const rowLabels = labels.map(shortLabel);
+
+  const padL = isSmall ? 84 : 168;
+  const padT = isSmall ? 74 : 122;
+  const padR = isSmall ? 74 : 112; // room for colorbar + rightmost -45deg rotated column label
+  const padB = 18;
+  const cell = isSmall
+    ? Math.max(28, Math.min(44, Math.floor((availW - padL - padR) / n)))
+    : Math.max(26, Math.min(34, Math.floor((Math.max(availW, 920) - padL - padR) / n)));
+  const cellPx = Math.floor(cell);
+  const gridW = n * cellPx;
+  const cssW = padL + gridW + padR;
+  const cssH = padT + gridW + padB;
+
+  const dpr = window.devicePixelRatio || 1;
+  canvas.style.width = cssW + 'px';
+  canvas.style.height = cssH + 'px';
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  st.geom = { padL, padT, cell: cellPx, n };
+
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, cssW, cssH);
+
+  // Draw heatmap cells
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) {
-      const v = vals[i][j];
+      const v = Number(vals[i][j]);
       const mag = Math.min(1, Math.abs(v));
-      ctx.fillStyle = v >= 0
-        ? `rgba(211, 47, 47, ${0.08 + 0.78 * mag})`
-        : `rgba(25, 118, 210, ${0.08 + 0.78 * mag})`;
-      ctx.fillRect(padL + j * cell, padT + i * cell, cell - 1, cell - 1);
-      if (cell >= 24) {
-        ctx.fillStyle = mag > 0.5 ? '#fff' : '#1a2a3a';
-        ctx.font = '10px -apple-system, sans-serif';
-        ctx.fillText(Number(v).toFixed(2), padL + j * cell + 3, padT + i * cell + cell * 0.65);
+      const x = padL + j * cellPx;
+      const y = padT + i * cellPx;
+      if (i === j) {
+        ctx.fillStyle = '#e2e8f0';
+      } else if (v >= 0) {
+        ctx.fillStyle = `rgba(211, 47, 47, ${(0.06 + 0.78 * mag).toFixed(3)})`;
+      } else {
+        ctx.fillStyle = `rgba(25, 118, 210, ${(0.06 + 0.78 * mag).toFixed(3)})`;
+      }
+      ctx.fillRect(x, y, cellPx - 1, cellPx - 1);
+
+      if (cellPx >= 24) {
+        ctx.fillStyle = (i === j) ? '#64748b' : (mag > 0.48 ? '#fff' : '#1e293b');
+        ctx.font = (cellPx >= 32 ? '11px' : '9.5px') + ' -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(i === j ? '1.00' : v.toFixed(2), x + cellPx * 0.5 - 0.5, y + cellPx * 0.5);
       }
     }
-    ctx.fillStyle = '#334155';
-    ctx.font = n > 20 ? '9px monospace' : '11px -apple-system, sans-serif';
-    const lbl = SOURCE_LABEL[labels[i]] || labels[i];
-    ctx.fillText(lbl.slice(0, 20), 6, padT + i * cell + cell * 0.72);
   }
-  if (n <= 15) {
-    for (let j = 0; j < n; j++) {
-      ctx.save();
-      ctx.translate(padL + j * cell + cell * 0.55, padT - 6);
-      ctx.rotate(-Math.PI / 4);
-      ctx.fillStyle = '#334155';
-      ctx.font = '10.5px -apple-system, sans-serif';
-      ctx.fillText(SOURCE_LABEL[labels[j]] || labels[j], 0, 0);
-      ctx.restore();
-    }
+
+  // Subtle row/col hover highlight frame
+  if (hiRow >= 0 && hiCol >= 0) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(26, 58, 90, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(padL + 0.5, padT + hiRow * cellPx + 0.5, gridW - 1, cellPx - 1);
+    ctx.strokeRect(padL + hiCol * cellPx + 0.5, padT + 0.5, cellPx - 1, gridW - 1);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(padL + hiCol * cellPx + 0.5, padT + hiRow * cellPx + 0.5, cellPx - 2, cellPx - 2);
+    ctx.restore();
   }
-  canvas.onmousemove = e => {
-    const r = canvas.getBoundingClientRect();
-    const x = (e.clientX - r.left) * (canvas.width / r.width) - padL;
-    const y = (e.clientY - r.top) * (canvas.height / r.height) - padT;
-    const j = Math.floor(x / cell), i = Math.floor(y / cell);
-    const out = document.getElementById(hoverId);
-    if (i >= 0 && i < n && j >= 0 && j < n) {
-      const a = (displayMap && displayMap[labels[i]]) || SOURCE_LABEL[labels[i]] || labels[i];
-      const b = (displayMap && displayMap[labels[j]]) || SOURCE_LABEL[labels[j]] || labels[j];
-      out.textContent = `${a}  ×  ${b}  →  IS Corr = ${Number(vals[i][j]).toFixed(3)}`;
-    }
-  };
+
+  // Row labels (left, right-aligned)
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i < n; i++) {
+    const isHi = i === hiRow;
+    ctx.fillStyle = isHi ? '#0f172a' : '#334155';
+    ctx.font = (isHi ? 'bold ' : '') + (isSmall ? '11.5px' : '10.5px') + ' -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText(rowLabels[i], padL - 7, padT + i * cellPx + cellPx * 0.5);
+  }
+
+  // Column labels (top, rotated -45 deg cleanly for BOTH small and 23x23 matrices!)
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  for (let j = 0; j < n; j++) {
+    const isHi = j === hiCol;
+    ctx.save();
+    ctx.translate(padL + j * cellPx + cellPx * 0.5, padT - 6);
+    ctx.rotate(-Math.PI / 4);
+    ctx.fillStyle = isHi ? '#0f172a' : '#334155';
+    ctx.font = (isHi ? 'bold ' : '') + (isSmall ? '11.5px' : '10px') + ' -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText(rowLabels[j], 0, 0);
+    ctx.restore();
+  }
+
+  // Diverging colorbar legend on right (+1 -> 0 -> -1)
+  const cbX = padL + gridW + 14;
+  const cbW = 10;
+  const cbH = Math.min(gridW, 180);
+  const cbY = padT + (gridW - cbH) / 2;
+  const grad = ctx.createLinearGradient(0, cbY, 0, cbY + cbH);
+  grad.addColorStop(0.0, 'rgba(211, 47, 47, 0.84)');
+  grad.addColorStop(0.5, '#f8fafc');
+  grad.addColorStop(1.0, 'rgba(25, 118, 210, 0.84)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(cbX, cbY, cbW, cbH);
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 0.8;
+  ctx.strokeRect(cbX + 0.5, cbY + 0.5, cbW - 1, cbH - 1);
+  ctx.fillStyle = '#64748b';
+  ctx.font = '9.5px -apple-system, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('+1.0', cbX + cbW + 4, cbY + 2);
+  ctx.fillText(' 0.0', cbX + cbW + 4, cbY + cbH / 2);
+  ctx.fillText('-1.0', cbX + cbW + 4, cbY + cbH - 2);
 }
 
-function drawScatterLight(factors) {
-  const canvas = document.getElementById('scatterChart');
-  if (!canvas || !factors.length) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height;
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-  const pad = { l: 50, r: 20, t: 20, b: 36 };
-  const pts = factors.filter(f => f.is_sharpe != null && f.oos_sharpe != null);
-  const xmin = 0.9, xmax = Math.max(2.5, ...pts.map(p => p.is_sharpe)) + 0.1;
-  const ymin = Math.min(-2.5, ...pts.map(p => p.oos_sharpe)) - 0.2;
-  const ymax = Math.max(3.2, ...pts.map(p => p.oos_sharpe)) + 0.2;
-  const xr = v => pad.l + ((v - xmin) / (xmax - xmin)) * (W - pad.l - pad.r);
-  const yr = v => H - pad.b - ((v - ymin) / (ymax - ymin)) * (H - pad.t - pad.b);
+function initScatterHiDPI(factors) {
+  scatterState.factors = (factors || []).filter(f => f.is_sharpe != null && f.oos_sharpe != null);
+  scatterState.selFam = null;
+  scatterState.hoverIdx = -1;
 
-  ctx.strokeStyle = '#eef2f6'; ctx.lineWidth = 1;
-  ctx.fillStyle = '#6b7280'; ctx.font = '10.5px -apple-system, sans-serif';
-  for (let yv = -2; yv <= 3; yv++) {
-    if (yv < ymin || yv > ymax) continue;
-    const y = yr(yv);
-    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
-    ctx.fillText(yv.toFixed(1), 10, y + 4);
-  }
-  for (let xv = 1.0; xv <= xmax; xv += 0.5) {
-    const x = xr(xv);
-    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
-    ctx.fillText(xv.toFixed(1), x - 8, H - 14);
-  }
-  ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
-  ctx.beginPath(); ctx.moveTo(pad.l, yr(0)); ctx.lineTo(W - pad.r, yr(0)); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#6b7280'; ctx.fillText('IS Sharpe →', W / 2 - 28, H - 2);
-  ctx.fillText('OOS', 8, pad.t + 10);
-
-  for (const p of pts) {
-    ctx.fillStyle = SOURCE_COLOR[p.family] || '#1565c0';
-    ctx.beginPath(); ctx.arc(xr(p.is_sharpe), yr(p.oos_sharpe), 5, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke();
-  }
-  canvas.onmousemove = e => {
-    const r = canvas.getBoundingClientRect();
-    const mx = (e.clientX - r.left) * (W / r.width);
-    const my = (e.clientY - r.top) * (H / r.height);
-    let best = null, bestD = 18;
-    for (const p of pts) {
-      const d = Math.hypot(mx - xr(p.is_sharpe), my - yr(p.oos_sharpe));
-      if (d < bestD) { bestD = d; best = p; }
+  // Build clickable family filter legend
+  const leg = document.getElementById('legend-scatter');
+  if (leg) {
+    const fams = [...new Set(scatterState.factors.map(f => f.family))];
+    fams.sort((a, b) => SOURCE_ORDER.indexOf(a) - SOURCE_ORDER.indexOf(b));
+    leg.innerHTML = '';
+    for (const fam of fams) {
+      const el = document.createElement('div');
+      el.className = 'leg-item sel';
+      el.dataset.fam = fam;
+      el.style.color = SOURCE_COLOR[fam] || '#1565c0';
+      el.style.opacity = '0.9';
+      el.innerHTML = `<span class="leg-dot" style="background:${SOURCE_COLOR[fam] || '#1565c0'}"></span><span class="leg-label">${SOURCE_LABEL[fam] || fam}</span>`;
+      el.onclick = () => {
+        scatterState.selFam = (scatterState.selFam === fam) ? null : fam;
+        leg.querySelectorAll('.leg-item').forEach(item => {
+          const on = !scatterState.selFam || item.dataset.fam === scatterState.selFam;
+          item.classList.toggle('dim', !on);
+          item.style.opacity = on ? '0.95' : '0.18';
+        });
+        drawScatterHiDPI(-1);
+      };
+      leg.appendChild(el);
     }
-    const out = document.getElementById('scatterHover');
-    if (best) out.textContent = `${best.display_name} [${best.family_label}] · IS=${fmtNum(best.is_sharpe)} · VAL=${fmtNum(best.val_sharpe)} · OOS=${fmtNum(best.oos_sharpe)} · 日均换手=${fmtNum(best.daily_to)}`;
+  }
+
+  drawScatterHiDPI(-1);
+
+  const canvas = document.getElementById('scatterChart');
+  if (!canvas || canvas.dataset.scatterBound) return;
+  canvas.dataset.scatterBound = '1';
+
+  const hitTest = (mx, my) => {
+    const pts = scatterState._drawnPts || [];
+    let bestIdx = -1, bestD = 16;
+    for (let i = 0; i < pts.length; i++) {
+      const d = Math.hypot(mx - pts[i].x, my - pts[i].y);
+      if (d < bestD) { bestD = d; bestIdx = i; }
+    }
+    return bestIdx;
   };
+
+  canvas.addEventListener('mousemove', e => {
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    const idx = hitTest(mx, my);
+    scatterState.hoverIdx = idx;
+    drawScatterHiDPI(idx);
+    const tip = getOrCreateTooltip('scatterChart');
+    const out = document.getElementById('scatterHover');
+    if (idx >= 0) {
+      const p = scatterState._drawnPts[idx].f;
+      canvas.style.cursor = 'pointer';
+      if (out) out.textContent = `${p.display_name} [${p.family_label}] · IS=${fmtNum(p.is_sharpe)} · VAL=${fmtNum(p.val_sharpe)} · OOS=${fmtNum(p.oos_sharpe)} · 日均换手=${fmtNum(p.daily_to)}（点击跳转详情）`;
+      if (tip) {
+        const col = SOURCE_COLOR[p.family] || '#1565c0';
+        tip.innerHTML = `<div class="tt-date">${p.display_name}</div>`
+          + `<div class="tt-row"><span class="tt-swatch" style="background:${col}"></span><span class="tt-name">家族</span><span class="tt-val">${p.family_label}</span></div>`
+          + `<div class="tt-row"><span class="tt-name">IS Sharpe</span><span class="tt-val">${fmtNum(p.is_sharpe)}</span></div>`
+          + `<div class="tt-row"><span class="tt-name">VAL Sharpe</span><span class="tt-val">${fmtNum(p.val_sharpe)}</span></div>`
+          + `<div class="tt-row"><span class="tt-name">OOS Sharpe</span><span class="tt-val" style="color:${p.oos_sharpe >= 0 ? '#2e7d32' : '#d32f2f'}">${fmtNum(p.oos_sharpe)}</span></div>`
+          + `<div class="tt-row"><span class="tt-name">日均换手 / 最大相关</span><span class="tt-val">${fmtNum(p.daily_to)} / ${fmtNum(p.max_corr)}</span></div>`;
+        tip.style.display = 'block';
+        positionTooltip(tip, canvas, mx, my);
+      }
+    } else {
+      canvas.style.cursor = 'crosshair';
+      if (tip) tip.style.display = 'none';
+    }
+  });
+  canvas.addEventListener('mouseleave', () => {
+    scatterState.hoverIdx = -1;
+    drawScatterHiDPI(-1);
+    const tip = getOrCreateTooltip('scatterChart');
+    if (tip) tip.style.display = 'none';
+  });
+  canvas.addEventListener('click', e => {
+    const r = canvas.getBoundingClientRect();
+    const idx = hitTest(e.clientX - r.left, e.clientY - r.top);
+    if (idx >= 0) {
+      const p = scatterState._drawnPts[idx].f;
+      showView('strategy', p.key);
+    }
+  });
+}
+
+function drawScatterHiDPI(hoverIdx) {
+  const canvas = document.getElementById('scatterChart');
+  const allPts = scatterState.factors;
+  if (!canvas || !allPts.length) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth;
+  const H = canvas.clientHeight;
+  if (!W || !H) return;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, W, H);
+
+  const pad = { l: 48, r: 18, t: 18, b: 38 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+
+  const xmin = Math.min(0.9, ...allPts.map(p => p.is_sharpe)) - 0.1;
+  const xmax = Math.max(2.6, ...allPts.map(p => p.is_sharpe)) + 0.15;
+  const ymin = Math.min(-1.8, ...allPts.map(p => p.oos_sharpe)) - 0.25;
+  const ymax = Math.max(2.6, ...allPts.map(p => p.oos_sharpe)) + 0.25;
+  const xr = v => pad.l + ((v - xmin) / (xmax - xmin)) * plotW;
+  const yr = v => pad.t + (1 - (v - ymin) / (ymax - ymin)) * plotH;
+
+  // Crisp gridlines
+  ctx.strokeStyle = '#eef2f6'; ctx.lineWidth = 0.8;
+  ctx.fillStyle = '#64748b'; ctx.font = '10.5px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let yv = Math.ceil(ymin * 2) / 2; yv <= ymax; yv += 0.5) {
+    if (Math.abs(yv - Math.round(yv)) > 0.01) continue;
+    const y = Math.round(yr(yv)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillText(yv.toFixed(1), pad.l - 6, y);
+  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let xv = Math.ceil(xmin * 2) / 2; xv <= xmax; xv += 0.5) {
+    const x = Math.round(xr(xv)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillText(xv.toFixed(1), x, H - pad.b + 5);
+  }
+
+  // Reference lines: OOS = 0 and OOS = IS diagonal
+  if (ymin < 0 && ymax > 0) {
+    const y0 = Math.round(yr(0)) + 0.5;
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.1; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(W - pad.r, y0); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.save();
+  ctx.beginPath(); ctx.rect(pad.l, pad.t, plotW, plotH); ctx.clip();
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(xr(xmin), yr(xmin)); ctx.lineTo(xr(xmax), yr(xmax)); ctx.stroke();
+  ctx.restore();
+
+  // Axis titles
+  ctx.fillStyle = '#475569'; ctx.font = 'bold 11px -apple-system, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.fillText('样本内 IS Sharpe →', pad.l + plotW / 2, H - 3);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText('样本外 OOS ↑', pad.l + 4, pad.t + 2);
+
+  // Points
+  const drawn = [];
+  allPts.forEach((f, idx) => {
+    const dim = scatterState.selFam && f.family !== scatterState.selFam;
+    const x = xr(f.is_sharpe), y = yr(f.oos_sharpe);
+    drawn.push({ x, y, f, dim });
+    const isHi = idx === hoverIdx;
+    ctx.save();
+    ctx.globalAlpha = dim ? 0.14 : (hoverIdx >= 0 && !isHi ? 0.55 : 0.92);
+    ctx.fillStyle = SOURCE_COLOR[f.family] || '#1565c0';
+    ctx.beginPath(); ctx.arc(x, y, isHi ? 7.5 : 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = isHi ? '#0f172a' : '#fff';
+    ctx.lineWidth = isHi ? 2 : 1.5;
+    ctx.stroke();
+    ctx.restore();
+  });
+  scatterState._drawnPts = drawn;
+
+  // Crosshair on hover
+  if (hoverIdx >= 0 && drawn[hoverIdx]) {
+    const pt = drawn[hoverIdx];
+    ctx.save();
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 0.8; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(pt.x, pad.t); ctx.lineTo(pt.x, H - pad.b); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad.l, pt.y); ctx.lineTo(W - pad.r, pt.y); ctx.stroke();
+    ctx.restore();
+  }
 }
 
 function renderAnalytics(an) {
@@ -1146,7 +1428,6 @@ function renderAnalytics(an) {
   const eq = port._EQ_WEIGHT || {};
   const sw = port._SHARPE_WEIGHT || {};
   const fw = port._FAMILY_EQ_WEIGHT || {};
-  const btc = port._BTC_BENCH || {};
   const cat = diag.catalog_audit || {};
   const net = diag.turnover_and_netting || {};
   const pair = diag.pairwise_corr_is_summary || {};
@@ -1159,7 +1440,7 @@ function renderAnalytics(an) {
     ['等权 OOS 回撤 / 年化', `${fmtPct(eq.oos && eq.oos.max_drawdown)} / ${fmtPct(eq.oos && eq.oos.annual_return)}`],
     ['Sharpe加权 / 家族等权 OOS', `${fmtNum(sw.oos && sw.oos.sharpe)} / ${fmtNum(fw.oos && fw.oos.sharpe)}`],
     ['OOS 盈亏平衡费率', `${fmtNum(net.breakeven_bps_oos, 1)} bps`],
-    ['跨因子轧差降换手', `-${fmtNum(net.netting_savings_oos_pct, 1)}%`],
+    ['OOS 去资金费 PxOnly', fmtNum(eq.oos_price_only_sharpe)],
     ['IS+VAL 中位 |Corr|', fmtNum(pair.median_abs_corr, 3)],
     ['月度胜率 (IS / VAL / OOS)', `${fmtNum(ms.is_pos_pct, 1)}% / ${fmtNum(ms.val_pos_pct, 1)}% / ${fmtNum(ms.oos_pos_pct, 1)}%`],
   ];
@@ -1167,17 +1448,31 @@ function renderAnalytics(an) {
     `<div class="stat-card"><div class="stat-label">${k}</div><div class="stat-value" style="font-size:17px">${v}</div></div>`
   ).join('');
 
-  // Equity & rolling 90d charts
+  // Equity & rolling 90d charts — exact same HiDPI interactive engine as 曲线对比!
   const ps = an.port_series || {};
-  const lines = [];
-  if (ps._EQ_WEIGHT) lines.push({ name: '等权组合', vals: ps._EQ_WEIGHT, color: '#c62828', lw: 2.3 });
-  if (ps._SHARPE_WEIGHT) lines.push({ name: 'Sharpe加权', vals: ps._SHARPE_WEIGHT, color: '#1565c0', lw: 1.9 });
-  if (ps._FAMILY_EQ_WEIGHT) lines.push({ name: '家族等权', vals: ps._FAMILY_EQ_WEIGHT, color: '#2e7d32', lw: 1.6 });
-  if (ps._BTC_BENCH) lines.push({ name: 'BTC 基准 (10%波动)', vals: ps._BTC_BENCH, color: '#ef6c00', lw: 1.3 });
-  drawSimpleLineChart('portChart', lines, an.dates, false);
+  const toNav = arr => arr.map(v => (v != null && isFinite(v)) ? Number((v + 1.0).toFixed(4)) : null);
+  const portSeries = [];
+  if (ps._EQ_WEIGHT) portSeries.push({ name: '等权组合（轧差）', key: 'an_eq', color: '#c62828', data: toNav(ps._EQ_WEIGHT), lw: 2.4, dashed: false });
+  if (ps._SHARPE_WEIGHT) portSeries.push({ name: 'Sharpe 加权', key: 'an_sw', color: '#1565c0', data: toNav(ps._SHARPE_WEIGHT), lw: 2.0, dashed: false });
+  if (ps._FAMILY_EQ_WEIGHT) portSeries.push({ name: '家族等权', key: 'an_fw', color: '#2e7d32', data: toNav(ps._FAMILY_EQ_WEIGHT), lw: 1.8, dashed: false });
+  if (ps._BTC_BENCH) portSeries.push({ name: 'BTC 基准 (10%波动)', key: 'an_btc', color: '#ef6c00', data: toNav(ps._BTC_BENCH), lw: 1.6, dashed: true });
+  chartState['portChart'] = {
+    dates: an.dates || [], series: portSeries, hidden: new Set(), paths: [],
+    selSet: new Set(), solidDefault: true, refLine: 1, valDecimals: 3,
+  };
+  bindChartEvents('portChart');
+  buildPortLegend('portChart', 'legend-port');
+  drawChart('portChart', null);
+
   const r90 = diag.rolling_90d || {};
   if (r90.dates && r90.dates.length) {
-    drawSimpleLineChart('rollChart', [{ name: '滚动 90 日 Sharpe（等权组合）', vals: r90.sharpe, color: '#1565c0', lw: 1.8 }], r90.dates, true);
+    chartState['rollChart'] = {
+      dates: r90.dates,
+      series: [{ name: '滚动 90 日 Sharpe（等权组合）', key: 'an_r90', color: '#1565c0', data: r90.sharpe, lw: 1.9, dashed: false }],
+      hidden: new Set(), paths: [], solidDefault: true, refLine: 0, fillZero: true, yTicks: 4, valDecimals: 2,
+    };
+    bindChartEvents('rollChart');
+    drawChart('rollChart', null);
   }
 
   // Portfolio table
@@ -1193,19 +1488,23 @@ function renderAnalytics(an) {
   }
   document.getElementById('an-port-tbl').innerHTML = pHtml + '</tbody>';
 
-  // Family attribution table
+  // Family attribution table (dynamic count)
   const fams = Object.entries(port._FAMILY_ATTRIBUTION || {}).sort((a, b) => (b[1].oos_sharpe || -9) - (a[1].oos_sharpe || -9));
+  const famTitleEl = document.getElementById('an-fam-title');
+  if (famTitleEl) famTitleEl.textContent = `因子家族归因（${fams.length} 大家族净轧差子组合）`;
   let fHtml = '<thead><tr><th>家族</th><th>因子数</th><th>IS Sharpe</th><th>VAL Sharpe</th><th>OOS Sharpe</th><th>Full Sharpe</th><th>OOS MDD</th><th>OOS BTC Beta</th></tr></thead><tbody>';
   for (const [fam, st] of fams) {
     fHtml += `<tr><td><span class="an-pill">${SOURCE_LABEL[fam] || fam}</span></td><td>${st.count}</td><td>${fmtNum(st.is_sharpe)}</td><td class="${scCls(st.val_sharpe)}">${fmtNum(st.val_sharpe)}</td><td class="${scCls(st.oos_sharpe)}">${fmtNum(st.oos_sharpe)}</td><td>${fmtNum(st.full_sharpe)}</td><td>${fmtPct(st.oos_mdd)}</td><td>${fmtNum(st.btc_beta_oos, 3)}</td></tr>`;
   }
   document.getElementById('an-fam-tbl').innerHTML = fHtml + '</tbody>';
 
-  // Scatter & 9x9 Family Corr
-  drawScatterLight(an.factors || []);
+  // HiDPI Interactive Scatter & Family Corr Matrix
+  initScatterHiDPI(an.factors || []);
   const fc = diag.family_corr_is || {};
   if (fc.labels && fc.labels.length) {
-    drawCorrMatrixLight('famCorrChart', 'famCorrHover', fc.labels, fc.values, 96, 62, null);
+    const fcTitle = document.getElementById('an-fam-corr-title');
+    if (fcTitle) fcTitle.textContent = `${fc.labels.length}×${fc.labels.length} 家族日收益相关性矩阵（IS+VAL 样本内）`;
+    initCorrMatrixHiDPI('famCorrChart', 'famCorrHover', fc.labels, fc.values, null);
   }
 
   // Lag / Fee / Tier / Regime / Monthly tables
@@ -1265,11 +1564,11 @@ function renderAnalytics(an) {
   }
   document.getElementById('an-monthly-tbl').innerHTML = mHtml + '</tbody>';
 
-  // Full 64x64 correlation matrix
+  // Full N×N correlation matrix (HiDPI vector + rotated column headers + hover tooltip)
   const cl = an.corr_labels || [];
   document.getElementById('an-corr-title').textContent = `全量 ${cl.length}×${cl.length} 入选因子样本内相关性矩阵（均值 |Corr| = ${fmtNum(pair.mean_abs_corr, 3)}，最大 |Corr| = ${fmtNum(pair.max_abs_corr, 3)}）`;
   if (cl.length) {
-    drawCorrMatrixLight('corrChart', 'corrHover', cl, an.corr_values, 140, 14, an.display_map || {});
+    initCorrMatrixHiDPI('corrChart', 'corrHover', cl, an.corr_values, an.display_map || {});
   }
 }
 
