@@ -1,5 +1,5 @@
 // Auto-generated — do not edit
-const CACHE = 'crypto-oos-v394d0f5f';
+const CACHE = 'crypto-oos-vd9d4f772';
 const PRECACHE = ['./', './data/meta.json', './data/nav_6m.json', './data/nav_2y.json'];
 
 self.addEventListener('install', e => {
