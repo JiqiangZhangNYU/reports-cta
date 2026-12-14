@@ -1,5 +1,5 @@
 // Auto-generated — do not edit
-const CACHE = 'oos-vefc39c52-20261119';
+const CACHE = 'oos-vb586bb9f-20261119';
 const PRECACHE = ['./', './data/meta.json', './data/nav_6m.json', './data/nav_2y.json'];
 
 self.addEventListener('install', e => {
