@@ -322,7 +322,7 @@ if ('serviceWorker' in navigator) {
   </div>
 
   <h2>二、首轮忠实原文因子库（无迭代原版线）</h2>
-  <p class="section-note">首轮策略保留原文方向，不因负收益取反。商品按原文等权，展示扩容前后的固定文章集；数币采用宽松样本内门槛和有符号正相关去重。两者均与多轮迭代池独立构建。</p>
+  <p class="section-note">首轮策略保留原文方向，不因负收益取反。商品与数币均独立于多轮迭代池，采用样本内筛选和正相关去重，保留负相关因子。</p>
   <div class="market-list">
     <section class="card">
       <div>
@@ -330,13 +330,13 @@ if ('serviceWorker' in navigator) {
           <h3>商品期货 CTA · 首轮原文池</h3>
           <span class="status r1">无迭代原版</span>
         </div>
-        <div class="card-sub">独立构池 · 原文等权 · 同篇变体共享权重</div>
+        <div class="card-sub">A+B · 首轮原文 · 因子级样本内筛选</div>
         <p>
           按原文方向保留首轮策略，区分 A 原文复刻和 B 跨资产迁移。T+1 开盘进、T+2 开盘出，单边 4bp，另列 6bp 压力测试。
         </p>
         <ul class="feature-list">
-          <li>不按收益、IC、与生产池的重合或相关性选文章。生产池仅作事后对照。</li>
-          <li>展示固定文章集的样本外回溯、回撤与费用压力，保留旧版宽松筛选看板。</li>
+          <li>IS 与 DEV Sharpe 均须达到 0.60，另检验验证期表现、费用压力、IC 和交易覆盖度。</li>
+          <li>仅在本池内去重，不按与迭代池的重合或相关性筛选。展示组合、单因子净值和风险归因。</li>
         </ul>
       </div>
       <div class="card-foot">
@@ -412,8 +412,8 @@ if ('serviceWorker' in navigator) {
       </tr>
       <tr>
         <td><strong>商品期货 CTA · 首轮原文池</strong></td>
-        <td>首轮原文独立等权 · 不按表现筛选</td>
-        <td>复刻与迁移分组、样本外回溯、费用压力及历史对照</td>
+        <td>A+B 首轮原文 · 样本内筛选</td>
+        <td>正相关去重、组合与单因子表现、费用压力及风险归因</td>
         <td><a class="link" href="./commodity-r1/">./commodity-r1/</a></td>
       </tr>
       <tr>

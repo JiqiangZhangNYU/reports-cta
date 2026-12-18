@@ -1,5 +1,5 @@
 // Auto-generated — do not edit
-const CACHE = 'comm-r1-vddd75eeb';
+const CACHE = 'comm-r1-v5acae50d';
 const PRECACHE = ['./', './data/meta.json', './data/nav_6m.json', './data/nav_2y.json'];
 
 self.addEventListener('install', e => {
