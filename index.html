@@ -330,13 +330,13 @@ if ('serviceWorker' in navigator) {
           <h3>商品期货 CTA · 首轮原文池</h3>
           <span class="status r1">无迭代原版</span>
         </div>
-        <div class="card-sub">A+B · 首轮原文 · 因子级样本内筛选</div>
+        <div class="card-sub">A 原文复刻优先 · B 跨资产迁移补位</div>
         <p>
           按原文方向保留首轮策略，区分 A 原文复刻和 B 跨资产迁移。T+1 开盘进、T+2 开盘出，单边 4bp，另列 6bp 压力测试。
         </p>
         <ul class="feature-list">
           <li>IS 与 DEV Sharpe 均须达到 0.60，另检验验证期表现、费用压力、IC 和交易覆盖度。</li>
-          <li>仅在本池内去重，不按与迭代池的重合或相关性筛选。展示组合、单因子净值和风险归因。</li>
+          <li>先完成 A 类内部去重，锁定入选因子，再从 B 类补充。仅在本池内比较相关性。</li>
         </ul>
       </div>
       <div class="card-foot">
@@ -379,7 +379,7 @@ if ('serviceWorker' in navigator) {
     </div>
     <div class="principle">
       <h4>样本内独立筛选与去重</h4>
-      <p>门控过滤、波动率缩放与低相关性去重均限定在样本内独立完成；样本外区间不参与任何参数调优或筛选反馈。</p>
+      <p>因子评分、波动率缩放与相关性去重均使用开发期数据。商品 R1 的 A 优先规则在查看 2026 年分组表现后确定，该期结果仅作回溯。</p>
     </div>
     <div class="principle">
       <h4>实盘成本与稳健性验证</h4>
