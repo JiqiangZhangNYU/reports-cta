@@ -9,7 +9,9 @@
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistrations().then(function(regs) {
     regs.forEach(function(reg) {
-      if (reg.scope && !reg.scope.includes('/commodity/')) {
+      var s = reg.scope || '';
+      var keep = s.includes('/commodity/') || s.includes('/crypto/') || s.includes('/commodity-r1/') || s.includes('/crypto-r1/');
+      if (s && !keep) {
         reg.unregister().catch(function(){});
       }
     });
@@ -129,6 +131,16 @@ if ('serviceWorker' in navigator) {
     padding: 1px 8px;
     border-radius: 999px;
     white-space: nowrap;
+  }
+  .status.r1 {
+    color: #92400e;
+    background: #fef3c7;
+    border-color: #fcd34d;
+  }
+  .section-note {
+    margin: -6px 0 16px;
+    font-size: 13.5px;
+    color: var(--muted);
   }
   .card-sub {
     font-size: 12.5px;
@@ -263,12 +275,13 @@ if ('serviceWorker' in navigator) {
     <strong>公开展示说明：</strong>所有市场看板均已做摘要脱敏处理——不展示具体数学公式、代码实现与参数配置，完整保留净值曲线、组合归因、压力诊断与核心策略思路。具体因子规模、样本区间与最新统计指标请进入对应市场看板查看。
   </div>
 
-  <h2>市场看板目录</h2>
+  <h2>一、多轮迭代生产因子库（严选实盘线）</h2>
+  <p class="section-note">经多轮经济逻辑迭代与严格样本内门控筛选的正交实盘因子组合。</p>
   <div class="market-list">
     <section class="card">
       <div>
         <div class="card-head">
-          <h3>商品期货 CTA 因子库</h3>
+          <h3>商品期货 CTA · 迭代生产池</h3>
           <span class="status">在线更新</span>
         </div>
         <div class="card-sub">国内商品期货主力连续合约 · 多源异构数据</div>
@@ -282,14 +295,14 @@ if ('serviceWorker' in navigator) {
       </div>
       <div class="card-foot">
         <span class="path">/reports-cta/commodity/</span>
-        <a class="btn" href="./commodity/">进入商品期货看板 &rarr;</a>
+        <a class="btn" href="./commodity/">进入商品·迭代看板 &rarr;</a>
       </div>
     </section>
 
     <section class="card">
       <div>
         <div class="card-head">
-          <h3>数字货币永续合约因子库</h3>
+          <h3>数字货币永续合约 · 迭代生产池</h3>
           <span class="status">在线更新</span>
         </div>
         <div class="card-sub">币安 USDT 本位永续合约 · 连续交易微结构</div>
@@ -303,7 +316,53 @@ if ('serviceWorker' in navigator) {
       </div>
       <div class="card-foot">
         <span class="path">/reports-cta/crypto/</span>
-        <a class="btn" href="./crypto/">进入数字货币看板 &rarr;</a>
+        <a class="btn" href="./crypto/">进入数币·迭代看板 &rarr;</a>
+      </div>
+    </section>
+  </div>
+
+  <h2>二、首轮忠实原文因子库（无迭代原版线）</h2>
+  <p class="section-note">严格保留每一篇研报第一轮忠实原文实现（零结果淘汰、不因负收益取反或魔改），并采用更宽松的样本内入池门槛与「有符号正相关去重（主动保留负相关对冲）」构建纯原版 OOS 组合，与上方多轮迭代池完全隔离对照。</p>
+  <div class="market-list">
+    <section class="card">
+      <div>
+        <div class="card-head">
+          <h3>商品期货 CTA · 首轮原文池</h3>
+          <span class="status r1">无迭代原版</span>
+        </div>
+        <div class="card-sub">第一轮忠实原文实现 · 宽松样本内筛选 · 保留负相关对冲</div>
+        <p>
+          完全基于各研报冻结的 <code>round_1/</code> 忠实原版代码构建，严格执行 T+1 开盘进、T+2 开盘出与单边 4bps 口径，无多轮调参偏差。
+        </p>
+        <ul class="feature-list">
+          <li>筛选特点：宽松样本内门槛 + 轻度 VAL 熔断 + 仅剔高正相关克隆、主动保留负相关对冲；严格零 OOS 窥探。</li>
+          <li>看板内容：首轮原版组合净值、全量零筛选原文等权基准对照、原版因子分布与漏斗、费率/延迟压力诊断及脱敏策略思路。</li>
+        </ul>
+      </div>
+      <div class="card-foot">
+        <span class="path">/reports-cta/commodity-r1/</span>
+        <a class="btn" href="./commodity-r1/">进入商品·首轮原文 &rarr;</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div>
+        <div class="card-head">
+          <h3>数字货币永续合约 · 首轮原文池</h3>
+          <span class="status r1">无迭代原版</span>
+        </div>
+        <div class="card-sub">第一轮忠实原文实现 · 宽松样本内筛选 · 保留负相关对冲</div>
+        <p>
+          完全基于各研报冻结的数币 <code>round_1/</code> 忠实原版代码构建，强制 4 截断点因果校验、默认 <code>ifjy</code> 可交易池掩码与真实币安资金费结算。
+        </p>
+        <ul class="feature-list">
+          <li>筛选特点：宽松样本内门槛 + 轻度 VAL 熔断 + 仅剔高正相关克隆、主动保留负相关对冲；底线因果与费用纪律不放松。</li>
+          <li>看板内容：首轮原版组合净值、全量零筛选原文等权基准对照、家族 Sleeve 归因、资金费与容量诊断及脱敏策略思路。</li>
+        </ul>
+      </div>
+      <div class="card-foot">
+        <span class="path">/reports-cta/crypto-r1/</span>
+        <a class="btn" href="./crypto-r1/">进入数币·首轮原文 &rarr;</a>
       </div>
     </section>
   </div>
@@ -340,16 +399,28 @@ if ('serviceWorker' in navigator) {
     </thead>
     <tbody>
       <tr>
-        <td><strong>商品期货 CTA</strong></td>
+        <td><strong>商品期货 CTA · 迭代生产池</strong></td>
         <td>国内商品主力连续 · 基本面 / 分钟 / Level2 / 日频</td>
-        <td>净值对比、大类归因、延迟与费率诊断、相关性矩阵与策略思路</td>
+        <td>严选实盘净值、大类归因、延迟与费率诊断、相关性矩阵与策略思路</td>
         <td><a class="link" href="./commodity/">./commodity/</a></td>
       </tr>
       <tr>
-        <td><strong>数字货币永续合约</strong></td>
+        <td><strong>数字货币永续 · 迭代生产池</strong></td>
         <td>USDT 本位永续合约 · 盘中分钟微结构 / 小时执行</td>
-        <td>多家族归因、延迟与容量诊断、相关性矩阵与策略思路</td>
+        <td>严选实盘多家族归因、资金费与容量诊断、相关性矩阵与策略思路</td>
         <td><a class="link" href="./crypto/">./crypto/</a></td>
+      </tr>
+      <tr>
+        <td><strong>商品期货 CTA · 首轮原文池</strong></td>
+        <td>忠实第一轮原文（无迭代）· 宽松入池 · 保留负相关对冲</td>
+        <td>原版组合净值、全量零筛选基准对照、原版分布漏斗与稳健性诊断</td>
+        <td><a class="link" href="./commodity-r1/">./commodity-r1/</a></td>
+      </tr>
+      <tr>
+        <td><strong>数字货币永续 · 首轮原文池</strong></td>
+        <td>忠实第一轮原文（无迭代）· 宽松入池 · 保留负相关对冲</td>
+        <td>原版组合净值、全量零筛选基准对照、家族归因与资金费/容量诊断</td>
+        <td><a class="link" href="./crypto-r1/">./crypto-r1/</a></td>
       </tr>
     </tbody>
   </table>
