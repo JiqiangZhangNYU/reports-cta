@@ -330,13 +330,13 @@ if ('serviceWorker' in navigator) {
           <h3>商品期货 CTA · 首轮原文池</h3>
           <span class="status r1">无迭代原版</span>
         </div>
-        <div class="card-sub">第一轮忠实原文实现 · 宽松样本内筛选 · 保留负相关对冲</div>
+        <div class="card-sub">独立构池 · 原文等权 · 同篇变体共享权重</div>
         <p>
-          完全基于各研报冻结的 <code>round_1/</code> 忠实原版代码构建，严格执行 T+1 开盘进、T+2 开盘出与单边 4bps 口径，无多轮调参偏差。
+          按原文方向保留首轮策略，区分 A 原文复刻和 B 跨资产迁移。T+1 开盘进、T+2 开盘出，单边 4bp，另列 6bp 压力测试。
         </p>
         <ul class="feature-list">
-          <li>筛选特点：宽松样本内门槛 + 轻度 VAL 熔断 + 仅剔高正相关克隆、主动保留负相关对冲；严格零 OOS 窥探。</li>
-          <li>看板内容：首轮原版组合净值、全量零筛选原文等权基准对照、原版因子分布与漏斗、费率/延迟压力诊断及脱敏策略思路。</li>
+          <li>不按收益、IC、与生产池的重合或相关性选文章。生产池仅作事后对照。</li>
+          <li>展示固定文章集的样本外回溯、回撤与费用压力，保留旧版宽松筛选看板。</li>
         </ul>
       </div>
       <div class="card-foot">
@@ -412,8 +412,8 @@ if ('serviceWorker' in navigator) {
       </tr>
       <tr>
         <td><strong>商品期货 CTA · 首轮原文池</strong></td>
-        <td>忠实第一轮原文（无迭代）· 宽松入池 · 保留负相关对冲</td>
-        <td>原版组合净值、全量零筛选基准对照、原版分布漏斗与稳健性诊断</td>
+        <td>首轮原文独立等权 · 不按表现筛选</td>
+        <td>复刻与迁移分组、样本外回溯、费用压力及历史对照</td>
         <td><a class="link" href="./commodity-r1/">./commodity-r1/</a></td>
       </tr>
       <tr>
