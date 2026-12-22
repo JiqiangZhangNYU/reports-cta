@@ -28,13 +28,19 @@ html, body { height: 100%; margin: 0; padding: 0;
   color: #e2eaf3; border-bottom: 1px solid #2d3f52; flex-shrink: 0;
 }
 #sb-header small { display: block; font-size: 10px; font-weight: 400; color: #7b99b8; margin-top: 3px; line-height: 1.4; }
-.portal-links { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.portal-links { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
 .portal-link {
-  display: inline-block; font-size: 10.5px; font-weight: 600;
-  padding: 3px 8px; border-radius: 4px; text-decoration: none;
+  display: inline-block; font-size: 10px; font-weight: 600;
+  padding: 2px 7px; border-radius: 4px; text-decoration: none;
   color: #b7cde4; background: #25364a; border: 1px solid #354c66;
 }
 .portal-link:hover { color: #fff; border-color: #4a9ede; background: #2c435c; }
+.portal-link.current { color: #fff; background: #1d4ed8; border-color: #3b82f6; cursor: default; }
+.mode-badge {
+  display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px;
+  font-size: 9.5px; font-weight: 700; vertical-align: middle;
+  background: #fef3c7; color: #92400e; border: 1px solid #f59e0b;
+}
 
 .nav-item {
   display: flex; align-items: center; gap: 8px;
@@ -232,7 +238,10 @@ html, body { height: 100%; margin: 0; padding: 0;
       <small>2012 年至今 · 商品期货 · 4bps · 受控两层 Sleeve · 公开脱敏版</small>
       <div class="portal-links">
         <a class="portal-link" href="../">&larr; 总目录</a>
-        <a class="portal-link" href="../crypto/">数币 Crypto</a>
+        <span class="portal-link current">商品·迭代</span>
+        <a class="portal-link" href="../crypto/">数币·迭代</a>
+        <a class="portal-link" href="../commodity-r1/">商品·原文R1</a>
+        <a class="portal-link" href="../crypto-r1/">数币·原文R1</a>
       </div>
     </div>
     <div class="nav-item active" id="nav-comparison" onclick="showView('comparison')">
@@ -400,7 +409,7 @@ html, body { height: 100%; margin: 0; padding: 0;
 </div>
 
 <script>
-const CFG = {"market": "commodity", "page_title": "商品期货 CTA 因子库 OOS 展示", "sidebar_title": "商品期货 CTA 因子库", "sidebar_subtitle": "2012 年至今 · 商品期货 · 4bps · 受控两层 Sleeve · 公开脱敏版", "peer_href": "../crypto/", "peer_label": "数币 Crypto", "sort_tooltip": "按日频净收益年化 Sharpe（√252）排序", "cov_bar_text": "源数据截至：日频 2026-12-16 · 分钟 2026-12-16 · Level2 2026-12-15 · 可交易池 ifjy ifjy_57 · 样本内 IS 2016-01-01 ~ 2025-01-01 · 验证集 VAL 2025-01-01 ~ 2026-01-01 · 纯样本外 OOS 2026-01-01 起。各策略净值截止日期以详情为准。", "val_start": "2025-01-01", "oos_start": "2026-01-01", "source_order": ["fund", "minute", "l2", "daily"], "source_label": {"fund": "基本面", "minute": "分钟", "l2": "Level2", "daily": "日频量价"}, "source_color": {"fund": "#2e7d32", "minute": "#ef6c00", "l2": "#6a1b9a", "daily": "#1565c0"}, "show_empty_groups": true, "group_bar_title": "数据来源（Sleeve 主分组）", "group_noun": "数据大类", "group_eq_short": "大类等权", "cmp_title_6m": "最近 6 个月（126 交易日 · 纯样本外 OOS）", "cmp_title_2y": "最近 2 年（504 交易日 · 含验证集 VAL 与纯样本外 OOS 分区）", "full_sh_label": "全期 Sharpe (1d)", "long_ex_label": "多头超额", "short_ex_label": "空头超额", "detail_curve_note": "三条线各自按 IS+VAL 年化波动率 10% 缩放；Sharpe 均按日频 √252 年化。超额已扣当天全市场等权（空头超额向上表示被空品种跑输市场）。琥珀区为 VAL，蓝区为 OOS。", "rolling_title": "滚动 63 交易日（约 90 日）年化 Sharpe（分组限额等权组合）", "rolling_label": "滚动 63 交易日 Sharpe（等权组合）", "research_pool_note": "repro/CTA 非隐藏目录", "port_tbl_title": "组合绩效、费率压力与分年度 Sharpe（2016–2026）", "has_funding": false, "bench_key": "_COMM_BENCH", "bench_short": "商品基准", "bench_label": "商品全市场等权 (10%波动)", "bench_table_label": "商品等权基准 (10%波动)", "years": ["2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"], "attr_default_title": "数据大类净轧差归因", "beta_col_label": "OOS 市场 Beta", "scatter_x_label": "样本内 IS Sharpe (2016–2025) →", "group_corr_schemes": [{"key": "data_class", "label": "数据大类（Sleeve）"}, {"key": "logic", "label": "经济逻辑（规则对照）"}], "robust_title": "实盘稳健性：执行延迟衰减、手续费压力、行情阶段与多空归因", "lag_title": "执行延迟衰减（+1d 实盘基准 T+1 开盘 vs 延迟执行）", "regime_key": "market_regime_attribution", "regime_title": "商品全市场行情阶段归因（IS / VAL / OOS Sharpe）", "regime_col_label": "商品市场阶段", "regime_unit_label": "交易日"};
+const CFG = {"market": "commodity", "page_title": "商品期货 CTA 因子库 OOS 展示", "sidebar_title": "商品期货 CTA 因子库", "sidebar_subtitle": "2012 年至今 · 商品期货 · 4bps · 受控两层 Sleeve · 公开脱敏版", "peer_href": "../crypto/", "peer_label": "数币 Crypto", "portal_nav": [{"href": "../commodity/", "label": "商品·迭代", "active": true}, {"href": "../crypto/", "label": "数币·迭代", "active": false}, {"href": "../commodity-r1/", "label": "商品·原文R1", "active": false}, {"href": "../crypto-r1/", "label": "数币·原文R1", "active": false}], "sort_tooltip": "按日频净收益年化 Sharpe（√252）排序", "cov_bar_text": "源数据截至：日频 2026-12-16 · 分钟 2026-12-16 · Level2 2026-12-15 · 可交易池 ifjy ifjy_57 · 样本内 IS 2016-01-01 ~ 2025-01-01 · 验证集 VAL 2025-01-01 ~ 2026-01-01 · 纯样本外 OOS 2026-01-01 起。各策略净值截止日期以详情为准。", "val_start": "2025-01-01", "oos_start": "2026-01-01", "source_order": ["fund", "minute", "l2", "daily"], "source_label": {"fund": "基本面", "minute": "分钟", "l2": "Level2", "daily": "日频量价"}, "source_color": {"fund": "#2e7d32", "minute": "#ef6c00", "l2": "#6a1b9a", "daily": "#1565c0"}, "show_empty_groups": true, "group_bar_title": "数据来源（Sleeve 主分组）", "group_noun": "数据大类", "group_eq_short": "大类等权", "cmp_title_6m": "最近 6 个月（126 交易日 · 纯样本外 OOS）", "cmp_title_2y": "最近 2 年（504 交易日 · 含验证集 VAL 与纯样本外 OOS 分区）", "full_sh_label": "全期 Sharpe (1d)", "long_ex_label": "多头超额", "short_ex_label": "空头超额", "detail_curve_note": "三条线各自按 IS+VAL 年化波动率 10% 缩放；Sharpe 均按日频 √252 年化。超额已扣当天全市场等权（空头超额向上表示被空品种跑输市场）。琥珀区为 VAL，蓝区为 OOS。", "rolling_title": "滚动 63 交易日（约 90 日）年化 Sharpe（分组限额等权组合）", "rolling_label": "滚动 63 交易日 Sharpe（等权组合）", "research_pool_note": "repro/CTA 非隐藏目录", "port_tbl_title": "组合绩效、费率压力与分年度 Sharpe（2016–2026）", "has_funding": false, "bench_key": "_COMM_BENCH", "bench_short": "商品基准", "bench_label": "商品全市场等权 (10%波动)", "bench_table_label": "商品等权基准 (10%波动)", "years": ["2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"], "attr_default_title": "数据大类净轧差归因", "beta_col_label": "OOS 市场 Beta", "scatter_x_label": "样本内 IS Sharpe (2016–2025) →", "group_corr_schemes": [{"key": "data_class", "label": "数据大类（Sleeve）"}, {"key": "logic", "label": "经济逻辑（规则对照）"}], "robust_title": "实盘稳健性：执行延迟衰减、手续费压力、行情阶段与多空归因", "lag_title": "执行延迟衰减（+1d 实盘基准 T+1 开盘 vs 延迟执行）", "regime_key": "market_regime_attribution", "regime_title": "商品全市场行情阶段归因（IS / VAL / OOS Sharpe）", "regime_col_label": "商品市场阶段", "regime_unit_label": "交易日"};
 const PALETTE = [
   '#4285f4','#e6a817','#34a853','#9c27b0','#00897b',
   '#e53935','#1976d2','#ef6c00','#558b2f','#6d4c41',
@@ -1547,8 +1556,11 @@ function renderFunnelCard(an) {
   }
   document.getElementById('an-funnel-flow').innerHTML = flowHtml;
   const capSummary = rules.max_per_group != null ? `单组上限 ${rules.max_per_group}` : '不设单组上限（正交自然扩容）';
+  const corrSummary = rules.signed_corr
+    ? `组内 corr < +${rules.within_corr_threshold ?? 0.55} · 跨组 corr < +${rules.cross_corr_threshold ?? 0.65}（保留负相关对冲）`
+    : `组内 |corr| < ${rules.within_corr_threshold ?? 0.50} · 跨组 |corr| < ${rules.cross_corr_threshold ?? 0.60}`;
   document.getElementById('an-funnel-summary').textContent =
-    `${rules.architecture_label || '受控两层分组 Sleeve 去重'} · 组内 |corr| < ${rules.within_corr_threshold ?? 0.50} · 跨组 |corr| < ${rules.cross_corr_threshold ?? 0.60} · ${capSummary} · ${rules.weighting_label || ''}`;
+    `${rules.architecture_label || '受控两层分组 Sleeve 去重'} · ${corrSummary} · ${capSummary} · ${rules.weighting_label || ''}`;
 
   document.getElementById('an-funnel-meta').innerHTML =
     `<strong>S5 综合排序分：</strong><code>${escHtml(rules.score_formula || '')}</code>`
@@ -1625,6 +1637,7 @@ function renderAnalytics(an) {
   if (ps._SHARPE_WEIGHT) portSeries.push({ name: '两层 Sleeve Sharpe 加权', key: 'an_sw', color: '#1565c0', data: toNav(ps._SHARPE_WEIGHT), lw: 2.0, dashed: false });
   const psGw = ps._GROUP_EQ_WEIGHT || ps._FAMILY_EQ_WEIGHT || ps._TYPE_WEIGHT;
   if (psGw) portSeries.push({ name: `两层${CFG.group_eq_short}（Sleeve）`, key: 'an_gw', color: '#2e7d32', data: toNav(psGw), lw: 1.8, dashed: false });
+  if (ps._ALL_R1_EQ) portSeries.push({ name: '全量合规原文等权（零筛选基准）', key: 'an_all_r1', color: '#64748b', data: toNav(ps._ALL_R1_EQ), lw: 1.6, dashed: true });
   if (ps[CFG.bench_key]) portSeries.push({ name: CFG.bench_label, key: 'an_bm', color: '#ef6c00', data: toNav(ps[CFG.bench_key]), lw: 1.5, dashed: true });
   chartState['portChart'] = {
     dates: an.dates || [], series: portSeries, hidden: new Set(), paths: [],
@@ -1766,6 +1779,11 @@ function renderAnalytics(an) {
   const fa = diag.funding_attribution || {};
   if (fa.enabled) {
     noteHtml += `<br><strong>真实资金费归因（10% 波动缩放）：</strong>IS 纯价格 ${fmtNum(fa.is_price_only_sharpe)} → 含资金费 ${fmtNum(fa.is_with_funding_sharpe)}（年化 ${fmtPct(fa.is_funding_ann_ret, 2)}，覆盖 ${fmtNum(fa.is_coverage_pct, 1)}%）· VAL 纯价格 ${fmtNum(fa.val_price_only_sharpe)} → 含资金费 ${fmtNum(fa.val_with_funding_sharpe)}（年化 ${fmtPct(fa.val_funding_ann_ret, 2)}，覆盖 ${fmtNum(fa.val_coverage_pct, 1)}%）· OOS 纯价格 ${fmtNum(fa.oos_price_only_sharpe)} → 含资金费 ${fmtNum(fa.oos_with_funding_sharpe)} / 严格核验 ${fmtNum(fa.oos_verified_sharpe)}（年化 ${fmtPct(fa.oos_funding_ann_ret, 2)}，多头 ${fmtPct(fa.oos_long_funding_ann_ret, 2)} / 空头 ${fmtPct(fa.oos_short_funding_ann_ret, 2)}，覆盖 ${fmtNum(fa.oos_coverage_pct, 1)}%）。`;
+  }
+  const r1u = diag.r1_universe_stats || {};
+  if (r1u.total_r1_factors != null) {
+    const allR1 = port._ALL_R1_EQ || {};
+    noteHtml += `<br><strong>首轮忠实原文全貌（零结果淘汰留存）：</strong>共评估 ${fmtInt(r1u.total_r1_factors)} 个合规首轮因子（DEV Sharpe ≥ 0.60 占 ${fmtInt(r1u.ge_060)} 个，0~0.60 占 ${fmtInt(r1u.between_0_060)} 个，负 Sharpe 留存 ${fmtInt(r1u.negative_dev)} 个；中位 DEV Sharpe ${fmtNum(r1u.median_dev_sharpe)}，均值 ${fmtNum(r1u.mean_dev_sharpe)}）。全量零筛选等权基准 IS ${fmtNum(allR1.is && allR1.is.sharpe)} / VAL ${fmtNum(allR1.val && allR1.val.sharpe)} / OOS ${fmtNum(allR1.oos && allR1.oos.sharpe)}。`;
   }
   document.getElementById('an-ls-note').innerHTML = noteHtml;
 
